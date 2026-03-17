@@ -1,0 +1,289 @@
+﻿<Window x:Class="StudentApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:StudentApp"
+        xmlns:infra="clr-namespace:StudentApp.Infrastructure"
+        mc:Ignorable="d"
+        Title="Student Management" Height="720" Width="1080"
+        Background="#f5f7fb">
+    <Grid>
+        <Grid.Resources>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <Style x:Key="OutlinedTextBox" TargetType="TextBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="#3fa9f5" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Padding" Value="8,6" />
+                <Setter Property="SnapsToDevicePixels" Value="True" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="BorderBrush" Value="#1976d2" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#0d47a1" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="OutlinedTextBoxRequired" TargetType="TextBox" BasedOn="{StaticResource OutlinedTextBox}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="0">
+                        <Setter Property="BorderBrush" Value="#d32f2f" />
+                        <Setter Property="ToolTip" Value="Required" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="OutlinedTextBoxPassword" TargetType="TextBox" BasedOn="{StaticResource OutlinedTextBox}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="0">
+                        <Setter Property="BorderBrush" Value="#d32f2f" />
+                        <Setter Property="ToolTip" Value="Password must be at least 4 characters" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="1">
+                        <Setter Property="BorderBrush" Value="#d32f2f" />
+                        <Setter Property="ToolTip" Value="Password must be at least 4 characters" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="2">
+                        <Setter Property="BorderBrush" Value="#d32f2f" />
+                        <Setter Property="ToolTip" Value="Password must be at least 4 characters" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="3">
+                        <Setter Property="BorderBrush" Value="#d32f2f" />
+                        <Setter Property="ToolTip" Value="Password must be at least 4 characters" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="AccentButton" TargetType="Button">
+                <Setter Property="Background" Value="#3fa9f5" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderBrush" Value="#1976d2" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="14,6" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="SnapsToDevicePixels" Value="True" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.15" />
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#1976d2" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#0d47a1" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.6" />
+                        <Setter Property="Cursor" Value="Arrow" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#2D3E50" Padding="16" CornerRadius="0,0,8,8" >
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="42" Height="42" Fill="#3fa9f5" Margin="0,0,12,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Student Management" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Student Portal" Foreground="#cfd8dc" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="Logout" Command="{Binding LogoutCommand}"
+                        Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}"
+                        Padding="12,6" Margin="12,0,0,0" HorizontalAlignment="Right" />
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Margin="16" Background="White" Padding="12"
+                    SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabItem Header="Login">
+                <TabItem.Style>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TabItem.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Email" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,8" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding LoginEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                             Style="{StaticResource OutlinedTextBoxRequired}" />
+
+                    <TextBlock Text="Password" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,8" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                             Style="{StaticResource OutlinedTextBoxPassword}" />
+
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,4,0,12">
+                        <Button Content="Login" Command="{Binding LoginCommand}" Style="{StaticResource AccentButton}" />
+                    </StackPanel>
+
+                    <Border Grid.Row="3" Grid.ColumnSpan="2" Background="#E7F7EF" CornerRadius="8" Padding="12">
+                        <TextBlock Text="{Binding LoginStatus}" FontSize="14" />
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Dashboard" Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <UniformGrid Columns="3" Rows="1" Margin="0,0,0,12" HorizontalAlignment="Stretch" VerticalAlignment="Top" >
+                            <Border Background="#E8F3FF" CornerRadius="10" Padding="12" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Students" FontWeight="Bold" FontSize="14" />
+                                    <TextBlock Text="Total enrolled" Foreground="#607d8b" FontSize="12"/>
+                                    <TextBlock Text="{Binding StudentCount}" FontSize="28" FontWeight="SemiBold" Foreground="#1976d2" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FFF4E5" CornerRadius="10" Padding="12" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Lifecycle" FontWeight="Bold" FontSize="14" />
+                                    <TextBlock Text="Last event" Foreground="#8c6d1f" FontSize="12"/>
+                                    <TextBlock Text="{Binding LastLifecycleEvent}" FontSize="16" Foreground="#d35400" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#E7F7EF" CornerRadius="10" Padding="12" Margin="6">
+                                <StackPanel>
+                                    <TextBlock Text="Status" FontWeight="Bold" FontSize="14" />
+                                    <TextBlock Text="Current message" Foreground="#33691e" FontSize="12"/>
+                                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="16" Foreground="#2e7d32" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <GroupBox Header="All students" Padding="10" Margin="0,0,0,8">
+                            <DataGrid ItemsSource="{Binding Students}" AutoGenerateColumns="False" HeadersVisibility="Column" CanUserAddRows="False" IsReadOnly="True" Margin="0,4,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" />
+                                    <DataGridTextColumn Header="Major" Binding="{Binding Major}" Width="*" />
+                                    <DataGridTextColumn Header="Grade" Binding="{Binding GradeLevel}" Width="120" />
+                                    <DataGridTextColumn Header="Birth Date" Binding="{Binding DateOfBirth, StringFormat=yyyy-MM-dd}" Width="120" />
+                                    <DataGridTextColumn Header="Enrollment" Binding="{Binding EnrollmentDate, StringFormat=yyyy-MM-dd}" Width="120" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Students" Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="#f1f5f9" CornerRadius="8" Padding="10" Margin="0,0,0,4">
+                        <UniformGrid Columns="4" Rows="1">
+                            <StackPanel Margin="4,0">
+                                <TextBlock Text="Search" FontWeight="SemiBold" />
+                                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Margin="4,0">
+                                <TextBlock Text="Filter by major" FontWeight="SemiBold" />
+                                <ComboBox ItemsSource="{Binding Majors}" SelectedItem="{Binding SelectedMajorFilter}" IsEditable="False" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button Content="Reset Filters" Command="{Binding ResetFilterCommand}" Padding="12,6" Margin="4,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                <Button Content="Remove Selected" Command="{Binding RemoveStudentCommand}" Padding="12,6" Margin="4,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding StudentsView}" SelectedItem="{Binding SelectedStudent, Mode=TwoWay}" AutoGenerateColumns="False" CanUserAddRows="False" Margin="0,0,0,8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" />
+                            <DataGridTextColumn Header="Major" Binding="{Binding Major}" Width="*" />
+                            <DataGridTextColumn Header="Grade" Binding="{Binding GradeLevel}" Width="120" />
+                            <DataGridTextColumn Header="Enrolled" Binding="{Binding EnrollmentDate, StringFormat=yyyy-MM-dd}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Add / Edit" Visibility="{Binding IsAuthenticated, Converter={StaticResource BoolToVis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Full Name" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                                 Style="{StaticResource OutlinedTextBoxRequired}" />
+
+                        <TextBlock Text="Email" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NewEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Major" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Majors}" SelectedItem="{Binding NewMajor}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Grade" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding GradeLevels}" SelectedItem="{Binding NewGradeLevel}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Date of Birth" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" />
+                        <DatePicker Grid.Row="4" Grid.Column="1" SelectedDate="{Binding NewDateOfBirth}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Enrollment Date" Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" />
+                        <DatePicker Grid.Row="5" Grid.Column="1" SelectedDate="{Binding NewEnrollmentDate}" Margin="0,0,0,8" />
+
+                        <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,8,0,0">
+                            <Button Content="Add Student" Command="{Binding AddStudentCommand}" Padding="14,6" Margin="0,0,8,0" />
+                            <Button Content="Clear" Command="{Binding ClearFormCommand}" Padding="14,6" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <StatusBar Grid.Row="2" Background="#eceff1" Padding="8,2">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" />
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Text="{Binding LastLifecycleEvent}" />
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
